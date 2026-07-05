@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Takip">
+<meta name="theme-color" content="#101613">
+<title>Takip</title>
+<style>
+:root{
+  --bg:#101613; --card:#1A211D; --card2:#212A25; --ink:#E9EFEA; --muted:#8FA398;
+  --mint:#5BD69B; --mint-soft:rgba(91,214,155,.14);
+  --sand:#E3B665; --sand-soft:rgba(227,182,101,.14);
+  --rose:#E08A78; --rose-soft:rgba(224,138,120,.14);
+  --line:#2A342E; --radius:18px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.45;
+  padding-bottom:calc(86px + env(safe-area-inset-bottom));
+}
+header{padding:calc(20px + env(safe-area-inset-top)) 20px 4px}
+header .eyebrow{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+header h1{margin:2px 0 0;font-size:27px;font-weight:800;letter-spacing:-0.02em}
+main{padding:12px 14px 20px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:15px;font-weight:700}
+.hint{color:var(--muted);font-size:13px}
+button{font:inherit;border:none;cursor:pointer;border-radius:12px;color:var(--ink)}
+.btn{background:var(--mint);color:#0D1411;padding:11px 16px;font-weight:700;width:100%}
+.btn.secondary{background:var(--mint-soft);color:var(--mint)}
+.btn.small{width:auto;padding:8px 14px;font-size:14px}
+.btn.danger{background:var(--rose-soft);color:var(--rose)}
+input,textarea,select{
+  font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);
+  border-radius:12px;background:var(--card2);color:var(--ink);margin-bottom:8px;
+}
+select{-webkit-appearance:none;appearance:none}
+textarea{resize:vertical;min-height:60px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.histLink{display:block;text-align:center;color:var(--mint);font-size:13.5px;font-weight:600;background:none;width:100%;padding:8px 0 2px}
+.formToggle{display:block;width:100%;text-align:left;background:var(--card2);border:1px dashed var(--line);color:var(--muted);padding:10px 14px;font-size:14px;margin-bottom:10px}
+.formBox{display:none}
+.formBox.open{display:block}
+/* haftalık pano */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--card2);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:20px;letter-spacing:-0.02em}
+.stat span{font-size:12px;color:var(--muted)}
+.stat .mini{height:5px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
+.stat .mini i{display:block;height:100%;background:var(--mint)}
+.stat.warn .mini i{background:var(--sand)}
+.nagline{display:flex;gap:9px;align-items:center;padding:8px 2px;font-size:14px;color:var(--ink)}
+.nagline .dot{width:8px;height:8px;border-radius:50%;background:var(--sand);flex:none}
+.nagline.ok .dot{background:var(--mint)}
+.nagline.ok{color:var(--muted)}
+/* listeler */
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.item:last-child{border-bottom:none}
+.item .sub{color:var(--muted);font-size:13px}
+.x{background:none;color:var(--muted);font-size:18px;padding:2px 8px}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--mint-soft);color:var(--mint);flex:none}
+.tag.warn{background:var(--sand-soft);color:var(--sand)}
+.tag.red{background:var(--rose-soft);color:var(--rose)}
+.monthHead{font-weight:800;font-size:13.5px;margin:14px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+/* todo & adımlar */
+.todo{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.todo:last-child{border-bottom:none}
+.todo .chk,.step .chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--mint);background:none;flex:none;padding:0}
+.step .chk{border-radius:8px}
+.todo.done .chk,.step.done .chk{background:var(--mint)}
+.todo .t{flex:1;text-align:left;background:none;padding:0;font-size:15.5px;color:var(--ink)}
+.todo.done .t,.step.done .name{color:var(--muted);text-decoration:line-through}
+.pri{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;flex:none}
+.pri.yuksek{background:var(--rose-soft);color:var(--rose)}
+.pri.orta{background:var(--sand-soft);color:var(--sand)}
+.pri.dusuk{background:var(--mint-soft);color:var(--mint)}
+.step{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:none}
+.step .name{flex:1;font-size:15px}
+/* su */
+.water{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.water .count{font-size:32px;font-weight:800;letter-spacing:-0.02em}
+.water .count span{font-size:14px;font-weight:600;color:var(--muted)}
+.cups{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.cup{width:20px;height:26px;border-radius:5px 5px 8px 8px;border:1.5px solid var(--mint);opacity:.25}
+.cup.full{background:var(--mint);opacity:1}
+/* segment */
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;background:none;color:var(--muted);font-size:13.5px;font-weight:700;padding:9px 4px;border-radius:10px}
+.seg button.active{background:var(--mint-soft);color:var(--mint)}
+/* progress bar */
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--mint)}
+/* grafik */
+.chart{width:100%;height:auto;margin:4px 0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:2px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.overlay.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow-y:auto;border:1px solid var(--line)}
+.sheet h3{margin:0 0 12px;font-size:18px;font-weight:800}
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(16,22,19,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:40}
+nav button{flex:1;background:none;color:var(--muted);font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0}
+nav button svg{width:22px;height:22px}
+nav button.active{color:var(--mint)}
+.view{display:none}
+.view.active{display:block}
+.sub{display:none}
+.sub.active{display:block}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:14px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow" id="dateLabel"></div>
+  <h1 id="pageTitle">Bu Hafta</h1>
+</header>
+
+<main>
+<!-- ================= BUGÜN / BU HAFTA ================= -->
+<section class="view active" id="view-bugun">
+  <div class="card">
+    <h2>Haftalık özet <span class="hint" id="weekRange"></span></h2>
+    <div class="grid" id="weekStats"></div>
+  </div>
+  <div class="card">
+    <h2>Dikkatini istiyor</h2>
+    <div id="nags"></div>
+  </div>
+  <div class="card">
+    <h2>Bu hafta yapılacaklar</h2>
+    <div id="todayTodos"></div>
+  </div>
+  <div class="card">
+    <h2>Bu hafta yaptıkların</h2>
+    <div id="weekDone"></div>
+  </div>
+</section>
+
+<!-- ================= SAĞLIK ================= -->
+<section class="view" id="view-saglik">
+  <div class="seg" id="segS">
+    <button class="active" onclick="goSub('S','spor',this)">Spor</button>
+    <button onclick="goSub('S','diyet',this)">Diyet & Su</button>
+    <button onclick="goSub('S','bakim',this)">Bakım</button>
+  </div>
+
+  <!-- SPOR -->
+  <div class="sub active" id="sub-S-spor">
+    <div class="card">
+      <h2>Kilo takibi</h2>
+      <div id="weightChart"></div>
+      <div class="row">
+        <input id="kgInput" type="number" step="0.1" inputmode="decimal" placeholder="Bugünkü kilon (kg)">
+        <button class="btn small" onclick="addWeight()">Kaydet</button>
+      </div>
+      <div id="weightList"></div>
+      <button class="histLink" onclick="histWeights()">Geçmişi görüntüle</button>
+    </div>
+    <div class="card">
+      <h2>Bu haftaki antrenman</h2>
+      <div class="row">
+        <button class="btn small secondary" style="flex:1" onclick="addSession('ust')">Üst vücut yaptım ✔</button>
+        <button class="btn small secondary" style="flex:1" onclick="addSession('alt')">Alt vücut yaptım ✔</button>
+      </div>
+      <div id="sessionList"></div>
+      <button class="histLink" onclick="histSessions()">Geçmişi görüntüle</button>
+    </div>
+    <div class="card">
+      <h2>Antrenman programım</h2>
+      <button class="formToggle" onclick="toggleForm('fEx')">＋ Programa hareket ekle</button>
+      <div class="formBox" id="fEx">
+        <div class="row">
+          <select id="exGroup" style="max-width:110px">
+            <option value="ust">Üst vücut</option>
+            <option value="alt">Alt vücut</option>
+          </select>
+          <input id="exName" placeholder="Hareket (bench press...)">
+        </div>
+        <input id="exDetail" placeholder="Set × tekrar (örn. 3×12)">
+        <button class="btn secondary" onclick="addExercise()">Ekle</button>
+      </div>
+      <div id="exList"></div>
+    </div>
+    <div class="card">
+      <h2>Kardiyo</h2>
+      <button class="formToggle" onclick="toggleForm('fCardio')">＋ Kardiyo kaydet</button>
+      <div class="formBox" id="fCardio">
+        <div class="row">
+          <select id="cType" onchange="calcKcalPreview()">
+            <option value="yuruyus">Yürüyüş</option>
+            <option value="kosu">Koşu</option>
+            <option value="bisiklet">Bisiklet</option>
+            <option value="yuzme">Yüzme</option>
+          </select>
+          <input id="cMin" type="number" inputmode="numeric" placeholder="dk" oninput="calcKcalPreview()" style="max-width:90px">
+        </div>
+        <p class="hint" id="kcalPreview">Tahmini yakım burada görünecek.</p>
+        <button class="btn" onclick="addCardio()">Kaydet</button>
+      </div>
+      <div id="cardioList"></div>
+      <button class="histLink" onclick="histCardio()">Geçmişi görüntüle</button>
+    </div>
+  </div>
+
+  <!-- DİYET -->
+  <div class="sub" id="sub-S-diyet">
+    <div class="card">
+      <h2>Su</h2>
+      <div class="water">
+        <div>
+          <div class="count"><span id="waterNow">0</span><span> / <span id="waterGoalLbl">8</span> bardak</span></div>
+          <div class="cups" id="cups"></div>
+        </div>
+        <div>
+          <button class="btn small" onclick="addWater(1)">+1</button>
+          <div style="height:6px"></div>
+          <button class="btn small secondary" onclick="addWater(-1)">−1</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;align-items:center">
+        <span class="hint" style="flex:2">Günlük hedef (bardak)</span>
+        <input id="waterGoalInput" type="number" inputmode="numeric" style="max-width:80px;margin:0">
+        <button class="btn small secondary" onclick="setWaterGoal()">Ayarla</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Öğün ekle</h2>
+      <select id="mealSlot"></select>
+      <button class="btn" onclick="document.getElementById('foodPhoto').click()">📷 Fotoğraftan kalori tahmin et</button>
+      <input type="file" id="foodPhoto" accept="image/*" capture="environment" style="display:none" onchange="analyzeFood(event)">
+      <p class="hint" id="aiStatus" style="text-align:center;margin:8px 0 4px">Fotoğraf kaydedilmez; sadece açıklama ve kalori not edilir.</p>
+      <div class="row">
+        <input id="mealDesc" placeholder="Ya da elle yaz...">
+        <input id="mealKcal" type="number" inputmode="numeric" placeholder="kcal" style="max-width:90px">
+      </div>
+      <button class="btn secondary" onclick="addMeal()">Elle ekle</button>
+    </div>
+    <div class="card">
+      <h2>Bugün yediklerin <span class="tag" id="kcalToday">0 kcal</span></h2>
+      <div id="mealList"></div>
+      <button class="histLink" onclick="histMeals()">Geçmişi görüntüle</button>
+    </div>
+  </div>
+
+  <!-- BAKIM -->
+  <div class="sub" id="sub-S-bakim">
+    <div class="card">
+      <h2>Bugünkü rutinin</h2>
+      <div id="stepList"></div>
+      <button class="formToggle" onclick="toggleForm('fStep')">＋ Rutin adımı ekle</button>
+      <div class="formBox" id="fStep">
+        <div class="row">
+          <input id="stepName" placeholder="Adım (yüz yıkama, krem...)">
+          <select id="stepPeriod" style="max-width:110px">
+            <option value="Sabah">Sabah</option>
+            <option value="Akşam">Akşam</option>
+          </select>
+        </div>
+        <button class="btn" onclick="addStep()">Ekle</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PARA ================= -->
+<section class="view" id="view-para">
+  <div class="card">
+    <h2>Bu ay</h2>
+    <div class="grid">
+      <div class="stat"><b id="bGelir">0₺</b><span>Gelir</span></div>
+      <div class="stat warn"><b id="bGider">0₺</b><span>Harcama</span></div>
+      <div class="stat"><b id="bNet">0₺</b><span>Kalan</span></div>
+      <div class="stat"><b id="bVarlik">0₺</b><span>Birikim + yatırım</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Son 6 ay: gelir & harcama</h2>
+    <div id="budgetChart"></div>
+    <div class="legend"><span><i style="background:var(--mint)"></i>Gelir</span><span><i style="background:var(--rose)"></i>Harcama</span></div>
+  </div>
+  <div class="card">
+    <h2>Birikimim nasıl gidiyor?</h2>
+    <div id="assetChart"></div>
+    <p class="hint" id="assetComment"></p>
+  </div>
+  <div class="card">
+    <h2>Gelir / harcama</h2>
+    <button class="formToggle" onclick="toggleForm('fEntry')">＋ Kayıt ekle</button>
+    <div class="formBox" id="fEntry">
+      <div class="row">
+        <select id="beType" onchange="fillCats()">
+          <option value="harcama">Harcama</option>
+          <option value="gelir">Gelir</option>
+        </select>
+        <select id="beCat"></select>
+      </div>
+      <div class="row">
+        <input id="beAmount" type="number" step="0.01" inputmode="decimal" placeholder="Tutar (₺)">
+        <input id="beNote" placeholder="Not (isteğe bağlı)">
+      </div>
+      <button class="btn" onclick="addEntry()">Kaydet</button>
+    </div>
+    <div id="entryList"></div>
+    <button class="histLink" onclick="histBudget()">Geçmişi görüntüle</button>
+  </div>
+  <div class="card">
+    <h2>Birikim & yatırım</h2>
+    <button class="formToggle" onclick="toggleForm('fAsset')">＋ Birikim/yatırım ekle</button>
+    <div class="formBox" id="fAsset">
+      <div class="row">
+        <input id="asName" placeholder="Ad (altın, fon, dolar...)">
+        <select id="asType" style="max-width:110px">
+          <option value="Birikim">Birikim</option>
+          <option value="Yatırım">Yatırım</option>
+        </select>
+      </div>
+      <input id="asAmount" type="number" step="0.01" inputmode="decimal" placeholder="Güncel değer (₺)">
+      <button class="btn secondary" onclick="addAsset()">Ekle</button>
+    </div>
+    <div id="assetList"></div>
+    <p class="hint">Tutara dokunarak güncelleyebilirsin; her güncelleme grafiğe işlenir.</p>
+  </div>
+</section>
+
+<!-- ================= GELİŞİM ================= -->
+<section class="view" id="view-gelisim">
+  <div class="seg" id="segG">
+    <button class="active" onclick="goSub('G','gorev',this)">Görevler</button>
+    <button onclick="goSub('G','dil',this)">Dil</button>
+  </div>
+
+  <!-- GÖREVLER -->
+  <div class="sub active" id="sub-G-gorev">
+    <div class="card">
+      <input id="todoTitle" placeholder="Bu hafta ne yapacaksın?">
+      <button class="btn" onclick="addTodo()">Görev ekle</button>
+    </div>
+    <div class="card">
+      <h2>Açık görevler</h2>
+      <div id="todoOpen"></div>
+    </div>
+    <div class="card">
+      <h2>Tamamlananlar</h2>
+      <div id="todoDone"></div>
+      <button class="histLink" onclick="histTodos()">Geçmişi görüntüle</button>
+    </div>
+  </div>
+
+  <!-- DİL -->
+  <div class="sub" id="sub-G-dil">
+    <div class="card">
+      <button class="formToggle" onclick="toggleForm('fLang')">＋ Dil ekle</button>
+      <div class="formBox" id="fLang">
+        <div class="row">
+          <input id="langName" placeholder="Dil (İngilizce...)">
+          <select id="langLevel" style="max-width:90px">
+            <option>A1</option><option>A2</option><option>B1</option>
+            <option selected>B2</option><option>C1</option><option>C2</option>
+          </select>
+        </div>
+        <button class="btn secondary" onclick="addLang()">Ekle</button>
+      </div>
+      <div id="langCards"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AYARLAR ================= -->
+<section class="view" id="view-ayar">
+  <div class="card">
+    <h2>Hedefler</h2>
+    <label class="hint">Hedef kilo (kg) — boş bırakabilirsin</label>
+    <input id="setWeight" type="number" step="0.1" inputmode="decimal">
+    <button class="btn" onclick="saveSettings()">Kaydet</button>
+  </div>
+  <div class="card">
+    <h2>Yapay zekâ (fotoğraftan kalori)</h2>
+    <p class="hint">aistudio.google.com adresinden ücretsiz Gemini API anahtarı al ve yapıştır. Anahtar sadece bu cihazda saklanır.</p>
+    <input id="setKey" placeholder="Gemini API anahtarı">
+    <button class="btn secondary" onclick="saveKey()">Anahtarı kaydet</button>
+  </div>
+  <div class="card">
+    <h2>Yedekleme</h2>
+    <p class="hint">Verilerin sadece bu cihazda saklanır. Arada bir yedek indir.</p>
+    <button class="btn secondary" onclick="exportData()">Yedek indir (JSON)</button>
+    <div style="height:8px"></div>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn secondary" onclick="document.getElementById('importFile').click()">Yedekten geri yükle</button>
+  </div>
+</section>
+</main>
+
+<!-- görev detay -->
+<div class="overlay" id="todoModal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet">
+    <h3>Görev detayı</h3>
+    <label class="hint">Başlık</label>
+    <input id="mTitle">
+    <label class="hint">Detay / not</label>
+    <textarea id="mDesc"></textarea>
+    <label class="hint">Son tarih</label>
+    <input id="mDue" type="date">
+    <label class="hint">Öncelik</label>
+    <select id="mPri">
+      <option value="dusuk">Düşük</option>
+      <option value="orta">Orta</option>
+      <option value="yuksek">Yüksek</option>
+    </select>
+    <div style="height:6px"></div>
+    <button class="btn" onclick="saveModal()">Kaydet</button>
+    <div style="height:8px"></div>
+    <button class="btn danger" onclick="deleteTodo()">Görevi sil</button>
+  </div>
+</div>
+
+<!-- geçmiş -->
+<div class="overlay" id="histModal" onclick="if(event.target===this)closeHist()">
+  <div class="sheet">
+    <h3 id="histTitle">Geçmiş</h3>
+    <div id="histBody"></div>
+    <div style="height:10px"></div>
+    <button class="btn secondary" onclick="closeHist()">Kapat</button>
+  </div>
+</div>
+
+<nav>
+  <button class="active" onclick="go('bugun',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+    Bu Hafta</button>
+  <button onclick="go('saglik',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-9.3-9.2C1.3 7.2 3.7 4 7 4c2 0 3.9 1.2 5 3 1.1-1.8 3-3 5-3 3.3 0 5.7 3.2 4.3 6.8C19.5 15.4 12 20 12 20z"/></svg>
+    Sağlık</button>
+  <button onclick="go('para',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.4"/></svg>
+    Para</button>
+  <button onclick="go('gelisim',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M20 18v3H6.5A2.5 2.5 0 0 1 4 18.5"/></svg>
+    Gelişim</button>
+  <button onclick="go('ayar',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+    Ayarlar</button>
+</nav>
+
+<script>
+/* ---------- depolama ---------- */
+var memStore={};
+function loadState(){
+  var s=null;
+  try{var raw=localStorage.getItem('takip-app'); if(raw)s=JSON.parse(raw);}
+  catch(e){s=memStore.s||null;}
+  if(!s)s={};
+  s.settings=s.settings||{waterGoal:8,weightGoal:null,apiKey:''};
+  if(s.settings.apiKey===undefined)s.settings.apiKey='';
+  s.todos=s.todos||[]; s.water=s.water||{}; s.weights=s.weights||[];
+  s.workouts=s.workouts||[];
+  s.care=s.care||{steps:[],done:{}};
+  s.budget=s.budget||{entries:[],assets:[]};
+  s.budget.snapshots=s.budget.snapshots||[];
+  s.gym=s.gym||{exercises:[],sessions:[]};
+  s.lang=s.lang||{list:[],topics:[],logs:[]};
+  s.meals=(s.meals||[]).map(function(m){
+    return m.desc!==undefined?m:{id:m.id,date:m.date,slot:'',desc:m.text||'',kcal:0};
+  });
+  return s;
+}
+function saveState(){
+  try{localStorage.setItem('takip-app',JSON.stringify(S));}
+  catch(e){memStore.s=S;}
+}
+var S=loadState();
+
+/* ---------- yardımcılar ---------- */
+function pad(n){return String(n).padStart(2,'0')}
+function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayKey(){return dkey(new Date())}
+function monthKey(ds){return ds.slice(0,7)}
+function mondayKey(){var d=new Date(); d.setDate(d.getDate()-((d.getDay()+6)%7)); return dkey(d)}
+function weekDates(){var d=new Date(); d.setDate(d.getDate()-((d.getDay()+6)%7)); var a=[];
+  for(var i=0;i<7;i++){a.push(dkey(d)); d.setDate(d.getDate()+1);} return a;}
+function isThisWeek(ds){return ds>=mondayKey()&&ds<=todayKey()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){var d=document.createElement('div'); d.textContent=s||''; return d.innerHTML}
+function tl(n){return (Math.round(n*100)/100).toLocaleString('tr-TR')+'₺'}
+var priLabel={dusuk:'Düşük',orta:'Orta',yuksek:'Yüksek'};
+var slots=['Kahvaltı','Ara öğün 1','Öğle','Ara öğün 2','Akşam','Ara öğün 3'];
+var cardioNames={yuruyus:'Yürüyüş',kosu:'Koşu',bisiklet:'Bisiklet',yuzme:'Yüzme'};
+var MET={yuruyus:3.8,kosu:8,bisiklet:6,yuzme:6};
+var months=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+var days=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+(function(){var d=new Date();
+  document.getElementById('dateLabel').textContent=d.getDate()+' '+months[d.getMonth()]+' • '+days[d.getDay()];
+  document.getElementById('mealSlot').innerHTML=slots.map(function(s){return '<option>'+s+'</option>'}).join('');
+  var w=weekDates();
+  document.getElementById('weekRange').textContent=' '+w[0].slice(8)+'–'+w[6].slice(8)+' '+months[parseInt(w[6].slice(5,7))-1];
+})();
+function lastWeight(){return S.weights.length?S.weights[0].kg:70}
+function toggleForm(id){document.getElementById(id).classList.toggle('open')}
+
+/* ---------- gezinme ---------- */
+var titles={bugun:'Bu Hafta',saglik:'Sağlık',para:'Para',gelisim:'Gelişim',ayar:'Ayarlar'};
+function go(v,btn){
+  document.querySelectorAll('.view').forEach(function(x){x.classList.remove('active')});
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('active')});
+  btn.classList.add('active');
+  document.getElementById('pageTitle').textContent=titles[v];
+  window.scrollTo(0,0); render();
+}
+function goSub(grp,v,btn){
+  document.querySelectorAll('[id^="sub-'+grp+'-"]').forEach(function(x){x.classList.remove('active')});
+  document.getElementById('sub-'+grp+'-'+v).classList.add('active');
+  btn.parentElement.querySelectorAll('button').forEach(function(x){x.classList.remove('active')});
+  btn.classList.add('active'); render();
+}
+
+/* ---------- geçmiş modalı ---------- */
+function openHist(title,html){
+  document.getElementById('histTitle').textContent=title;
+  document.getElementById('histBody').innerHTML=html||'<div class="empty">Kayıt yok.</div>';
+  document.getElementById('histModal').classList.add('open');
+}
+function closeHist(){document.getElementById('histModal').classList.remove('open')}
+
+/* ---------- SVG grafikler ---------- */
+function lineChart(pts,color,unit){
+  if(pts.length<2)return '<div class="empty">Grafik için en az 2 kayıt gerekli.</div>';
+  var W=300,H=110,P=10;
+  var ys=pts.map(function(p){return p.y});
+  var min=Math.min.apply(null,ys),max=Math.max.apply(null,ys);
+  if(min===max){min-=1;max+=1;}
+  var step=(W-2*P)/(pts.length-1);
+  var coords=pts.map(function(p,i){
+    return [P+i*step, H-P-(p.y-min)/(max-min)*(H-2*P)];
+  });
+  var poly=coords.map(function(c){return c[0].toFixed(1)+','+c[1].toFixed(1)}).join(' ');
+  var dots=coords.map(function(c){return '<circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="2.6" fill="'+color+'"/>'}).join('');
+  var area=poly+' '+(P+(pts.length-1)*step).toFixed(1)+','+(H-2)+' '+P+','+(H-2);
+  return '<svg class="chart" viewBox="0 0 '+W+' '+(H+18)+'" xmlns="http://www.w3.org/2000/svg">'
+    +'<polygon points="'+area+'" fill="'+color+'" opacity="0.12"/>'
+    +'<polyline points="'+poly+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'+dots
+    +'<text x="'+P+'" y="'+(H+13)+'" font-size="10" fill="#8FA398">'+pts[0].x+'</text>'
+    +'<text x="'+(W-P)+'" y="'+(H+13)+'" font-size="10" fill="#8FA398" text-anchor="end">'+pts[pts.length-1].x+'</text>'
+    +'<text x="'+(W-P)+'" y="'+(coords[coords.length-1][1]-6)+'" font-size="11" font-weight="700" fill="'+color+'" text-anchor="end">'+pts[pts.length-1].y+(unit||'')+'</text>'
+    +'</svg>';
+}
+function pairBarChart(rows){ // rows: [{label, a, b}]
+  if(!rows.length)return '<div class="empty">Henüz veri yok.</div>';
+  var W=300,H=120,P=8,bw=10;
+  var max=1;
+  rows.forEach(function(r){max=Math.max(max,r.a,r.b)});
+  var group=(W-2*P)/rows.length;
+  var bars='';
+  rows.forEach(function(r,i){
+    var x=P+i*group+group/2;
+    var ha=r.a/max*(H-30),hb=r.b/max*(H-30);
+    bars+='<rect x="'+(x-bw-2)+'" y="'+(H-14-ha)+'" width="'+bw+'" height="'+ha+'" rx="3" fill="#5BD69B"/>'
+        +'<rect x="'+(x+2)+'" y="'+(H-14-hb)+'" width="'+bw+'" height="'+hb+'" rx="3" fill="#E08A78"/>'
+        +'<text x="'+x+'" y="'+(H-2)+'" font-size="9.5" fill="#8FA398" text-anchor="middle">'+r.label+'</text>';
+  });
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+bars+'</svg>';
+}
+
+/* ---------- BU HAFTA panosu ---------- */
+function statBox(big,label,pct,warn){
+  return '<div class="stat'+(warn?' warn':'')+'"><b>'+big+'</b><span>'+label+'</span>'
+    +(pct!==undefined?'<div class="mini"><i style="width:'+Math.min(100,pct)+'%"></i></div>':'')+'</div>';
+}
+function renderWeek(){
+  var wd=weekDates(),t=todayKey();
+  var daysSoFar=wd.filter(function(d){return d<=t}).length;
+  // su
+  var waterTot=0; wd.forEach(function(d){waterTot+=S.water[d]||0});
+  var wAvg=daysSoFar?(waterTot/daysSoFar):0, wGoal=S.settings.waterGoal||8;
+  // kalori
+  var kcalTot=0,mealDays={};
+  S.meals.forEach(function(m){if(isThisWeek(m.date)){kcalTot+=m.kcal||0; mealDays[m.date]=1;}});
+  var kAvg=Object.keys(mealDays).length?Math.round(kcalTot/Object.keys(mealDays).length):0;
+  // antrenman
+  var ust=S.gym.sessions.filter(function(x){return x.group==='ust'&&isThisWeek(x.date)}).length;
+  var alt=S.gym.sessions.filter(function(x){return x.group==='alt'&&isThisWeek(x.date)}).length;
+  var cKcal=S.workouts.filter(function(w){return isThisWeek(w.date)}).reduce(function(s,w){return s+(w.kcal||0)},0);
+  // görev
+  var doneW=S.todos.filter(function(x){return x.done&&x.doneAt&&isThisWeek(x.doneAt)}).length;
+  var open=S.todos.filter(function(x){return !x.done}).length;
+  // dil
+  var langW=S.lang.logs.filter(function(g){return isThisWeek(g.date)}).length;
+
+  document.getElementById('weekStats').innerHTML=
+    statBox(ust+'/3 • '+alt+'/3','Üst • alt antrenman',(ust+alt)/6*100)
+    +statBox(wAvg.toFixed(1)+' bardak/gün','Su (hedef '+wGoal+')',wAvg/wGoal*100)
+    +statBox(kAvg+' kcal/gün','Beslenme ortalaması',undefined,true)
+    +statBox(Math.round(cKcal)+' kcal','Kardiyo yakımı',undefined)
+    +statBox(doneW+' bitti / '+open+' açık','Görevler',doneW+open?doneW/(doneW+open)*100:0)
+    +statBox(langW+' çalışma','Dil (bu hafta)',undefined);
+
+  // dürtmeler
+  var nags='';
+  function nag(txt,ok){nags+='<div class="nagline'+(ok?' ok':'')+'"><span class="dot"></span>'+txt+'</div>'}
+  if(ust<3)nag('Üst vücut için '+(3-ust)+' antrenman kaldı.');
+  if(alt<3)nag('Alt vücut için '+(3-alt)+' antrenman kaldı.');
+  if(ust>=3&&alt>=3)nag('Haftalık antrenman hedefin tamam 💪',true);
+  if(wAvg<wGoal)nag('Su ortalaması hedefin altında ('+wAvg.toFixed(1)+'/'+wGoal+').');
+  else nag('Su hedefin yolunda 💧',true);
+  if(!S.meals.some(function(m){return m.date===t}))nag('Bugün henüz öğün girmedin.');
+  S.lang.list.forEach(function(L){
+    if(!S.lang.logs.some(function(g){return g.langId===L.id&&isThisWeek(g.date)}))
+      nag(esc(L.name)+' için bu hafta çalışma yok. Bugün olsun mu?');
+  });
+  var doneIds=S.care.done[t]||[];
+  var pend=S.care.steps.filter(function(s){return doneIds.indexOf(s.id)<0}).length;
+  if(S.care.steps.length&&pend)nag('Bakım rutininde '+pend+' adım bekliyor.');
+  document.getElementById('nags').innerHTML=nags||'<div class="empty">Her şey yolunda ✨</div>';
+
+  // bu hafta yapılacaklar
+  var openList=S.todos.filter(function(x){return !x.done});
+  document.getElementById('todayTodos').innerHTML=openList.length?openList.map(todoRow).join(''):'<div class="empty">Bekleyen görev yok 🎉</div>';
+
+  // bu hafta yaptıkların
+  var doneHtml='';
+  S.todos.filter(function(x){return x.done&&x.doneAt&&isThisWeek(x.doneAt)}).forEach(function(td){
+    doneHtml+='<div class="item"><span>✔ '+esc(td.title)+'</span><span class="sub">'+td.doneAt.slice(5)+'</span></div>';
+  });
+  S.gym.sessions.filter(function(x){return isThisWeek(x.date)}).forEach(function(x){
+    doneHtml+='<div class="item"><span>'+(x.group==='ust'?'Üst vücut antrenmanı':'Alt vücut antrenmanı')+'</span><span class="sub">'+x.date.slice(5)+'</span></div>';
+  });
+  S.workouts.filter(function(w){return isThisWeek(w.date)}).forEach(function(w){
+    doneHtml+='<div class="item"><span>'+(cardioNames[w.type]||esc(w.type))+' '+w.mins+' dk</span><span class="sub">'+w.date.slice(5)+'</span></div>';
+  });
+  S.lang.logs.filter(function(g){return isThisWeek(g.date)}).forEach(function(g){
+    doneHtml+='<div class="item"><span>🌍 '+esc(g.text)+'</span><span class="sub">'+g.date.slice(5)+'</span></div>';
+  });
+  document.getElementById('weekDone').innerHTML=doneHtml||'<div class="empty">Bu hafta henüz kayıt yok — hadi başlayalım!</div>';
+}
+
+/* ---------- GÖREVLER ---------- */
+function addTodo(){
+  var el=document.getElementById('todoTitle'),v=el.value.trim(); if(!v)return;
+  S.todos.unshift({id:uid(),title:v,desc:'',due:'',pri:'orta',done:false,doneAt:''});
+  el.value=''; saveState(); render();
+}
+function todoRow(td){
+  return '<div class="todo'+(td.done?' done':'')+'">'
+    +'<button class="chk" onclick="toggleTodo(\''+td.id+'\')"></button>'
+    +'<button class="t" onclick="openModal(\''+td.id+'\')">'+esc(td.title)
+    +(td.due&&!td.done?'<div class="hint">Son tarih: '+td.due+'</div>':'')+'</button>'
+    +'<span class="pri '+td.pri+'">'+priLabel[td.pri]+'</span></div>';
+}
+function renderTodos(){
+  var open=S.todos.filter(function(x){return !x.done});
+  var done=S.todos.filter(function(x){return x.done});
+  document.getElementById('todoOpen').innerHTML=open.length?open.map(todoRow).join(''):'<div class="empty">Bekleyen görev yok 🎉</div>';
+  document.getElementById('todoDone').innerHTML=done.length?done.slice(0,5).map(todoRow).join(''):'<div class="empty">Henüz tamamlanan yok.</div>';
+}
+function histTodos(){
+  openHist('Tamamlanan görevler',S.todos.filter(function(x){return x.done}).map(function(td){
+    return '<div class="item"><span>'+esc(td.title)+'</span><span class="sub">'+(td.doneAt||'')+'</span></div>';
+  }).join(''));
+}
+function toggleTodo(id){
+  var td=S.todos.find(function(x){return x.id===id});
+  if(td){td.done=!td.done; td.doneAt=td.done?todayKey():''; saveState(); render();}
+}
+var modalId=null;
+function openModal(id){
+  var td=S.todos.find(function(x){return x.id===id}); if(!td)return;
+  modalId=id;
+  document.getElementById('mTitle').value=td.title;
+  document.getElementById('mDesc').value=td.desc||'';
+  document.getElementById('mDue').value=td.due||'';
+  document.getElementById('mPri').value=td.pri||'orta';
+  document.getElementById('todoModal').classList.add('open');
+}
+function closeModal(){document.getElementById('todoModal').classList.remove('open'); modalId=null}
+function saveModal(){
+  var td=S.todos.find(function(x){return x.id===modalId}); if(!td)return;
+  td.title=document.getElementById('mTitle').value.trim()||td.title;
+  td.desc=document.getElementById('mDesc').value;
+  td.due=document.getElementById('mDue').value;
+  td.pri=document.getElementById('mPri').value;
+  saveState(); closeModal(); render();
+}
+function deleteTodo(){
+  S.todos=S.todos.filter(function(x){return x.id!==modalId});
+  saveState(); closeModal(); render();
+}
+
+/* ---------- PARA ---------- */
+var cats={harcama:['Market','Yemek','Ulaşım','Giyim','Fatura','Kira','Eğlence','Sağlık','Diğer'],
+          gelir:['Maaş','Ek gelir','Diğer']};
+function fillCats(){
+  var t=document.getElementById('beType').value;
+  document.getElementById('beCat').innerHTML=cats[t].map(function(c){return '<option>'+c+'</option>'}).join('');
+}
+fillCats();
+function addEntry(){
+  var a=parseFloat(document.getElementById('beAmount').value); if(!a)return;
+  S.budget.entries.unshift({id:uid(),date:todayKey(),type:document.getElementById('beType').value,
+    cat:document.getElementById('beCat').value,amount:a,note:document.getElementById('beNote').value.trim()});
+  document.getElementById('beAmount').value=''; document.getElementById('beNote').value='';
+  saveState(); render();
+}
+function delEntry(id){S.budget.entries=S.budget.entries.filter(function(x){return x.id!==id}); saveState(); render()}
+function entryRow(e,noDel){
+  return '<div class="item"><span>'+esc(e.cat)+(e.note?' <span class="sub">'+esc(e.note)+'</span>':'')+'</span>'
+    +'<span><b style="color:'+(e.type==='gelir'?'var(--mint)':'var(--rose)')+'">'
+    +(e.type==='gelir'?'+':'−')+tl(e.amount)+'</b> <span class="sub">'+e.date.slice(5)+'</span>'
+    +(noDel?'':' <button class="x" onclick="delEntry(\''+e.id+'\')">×</button>')+'</span></div>';
+}
+function snapshotAssets(){
+  var tot=S.budget.assets.reduce(function(s,a){return s+a.amount},0);
+  var t=todayKey();
+  S.budget.snapshots=S.budget.snapshots.filter(function(x){return x.date!==t});
+  S.budget.snapshots.push({date:t,total:tot});
+  S.budget.snapshots.sort(function(a,b){return a.date<b.date?-1:1});
+}
+function addAsset(){
+  var n=document.getElementById('asName').value.trim(),a=parseFloat(document.getElementById('asAmount').value);
+  if(!n||!a)return;
+  S.budget.assets.push({id:uid(),name:n,type:document.getElementById('asType').value,amount:a});
+  document.getElementById('asName').value=''; document.getElementById('asAmount').value='';
+  snapshotAssets(); saveState(); render();
+}
+function updateAsset(id){
+  var a=S.budget.assets.find(function(x){return x.id===id}); if(!a)return;
+  var v=parseFloat(prompt(a.name+' güncel değeri (₺):',a.amount));
+  if(v){a.amount=v; snapshotAssets(); saveState(); render();}
+}
+function delAsset(id){
+  S.budget.assets=S.budget.assets.filter(function(x){return x.id!==id});
+  snapshotAssets(); saveState(); render();
+}
+function renderPara(){
+  var m=monthKey(todayKey()),ge=0,gi=0;
+  S.budget.entries.forEach(function(e){
+    if(monthKey(e.date)===m){if(e.type==='gelir')ge+=e.amount; else gi+=e.amount;}
+  });
+  var tot=S.budget.assets.reduce(function(s,a){return s+a.amount},0);
+  document.getElementById('bGelir').textContent=tl(ge);
+  document.getElementById('bGider').textContent=tl(gi);
+  document.getElementById('bNet').textContent=tl(ge-gi);
+  document.getElementById('bVarlik').textContent=tl(tot);
+
+  // son 6 ay grafiği
+  var rows=[],d=new Date();
+  for(var i=5;i>=0;i--){
+    var dd=new Date(d.getFullYear(),d.getMonth()-i,1);
+    var mk=dd.getFullYear()+'-'+pad(dd.getMonth()+1);
+    var a=0,b=0;
+    S.budget.entries.forEach(function(e){
+      if(monthKey(e.date)===mk){if(e.type==='gelir')a+=e.amount; else b+=e.amount;}
+    });
+    rows.push({label:months[dd.getMonth()].slice(0,3),a:a,b:b});
+  }
+  document.getElementById('budgetChart').innerHTML=pairBarChart(rows);
+
+  // birikim grafiği + yorum
+  var snaps=S.budget.snapshots;
+  document.getElementById('assetChart').innerHTML=lineChart(
+    snaps.map(function(x){return {x:x.date.slice(5),y:Math.round(x.total)}}),'#E3B665','₺');
+  var comment='';
+  if(snaps.length>=2){
+    var diff=snaps[snaps.length-1].total-snaps[0].total;
+    var net=ge-gi;
+    comment=(diff>=0?'Birikimin ilk kayıttan bu yana '+tl(diff)+' arttı 📈':'Birikimin ilk kayıttan bu yana '+tl(-diff)+' azaldı 📉');
+    comment+=' Bu ay gelir−harcama farkın: '+(net>=0?'+':'')+tl(net)+'.';
+    if(net<0)comment+=' Bu ay harcaman gelirini aştı; birikime pay ayırmak zorlaşır.';
+  }else comment='Birikim değerlerini güncelledikçe grafik ve karşılaştırma burada oluşacak.';
+  document.getElementById('assetComment').textContent=comment;
+
+  document.getElementById('entryList').innerHTML=S.budget.entries.slice(0,5).map(function(e){return entryRow(e)}).join('')||'<div class="empty">Henüz kayıt yok.</div>';
+  var ah=S.budget.assets.map(function(a){
+    return '<div class="item"><span>'+esc(a.name)+' <span class="tag warn">'+a.type+'</span></span>'
+      +'<span><b onclick="updateAsset(\''+a.id+'\')">'+tl(a.amount)+'</b>'
+      +' <button class="x" onclick="delAsset(\''+a.id+'\')">×</button></span></div>';
+  }).join('');
+  if(S.budget.assets.length)ah+='<div class="item"><b>Toplam</b><b>'+tl(tot)+'</b></div>';
+  document.getElementById('assetList').innerHTML=ah||'<div class="empty">Birikim/yatırım ekle.</div>';
+}
+function histBudget(){
+  var byMonth={};
+  S.budget.entries.forEach(function(e){var m=monthKey(e.date);(byMonth[m]=byMonth[m]||[]).push(e)});
+  var keys=Object.keys(byMonth).sort().reverse(),html='';
+  keys.forEach(function(m){
+    var list=byMonth[m],ge=0,gi=0,catTot={};
+    list.forEach(function(e){if(e.type==='gelir')ge+=e.amount; else{gi+=e.amount; catTot[e.cat]=(catTot[e.cat]||0)+e.amount;}});
+    var p=m.split('-');
+    html+='<div class="monthHead">'+months[parseInt(p[1])-1]+' '+p[0]+' — Gelir '+tl(ge)+' • Harcama '+tl(gi)+'</div>';
+    Object.keys(catTot).sort(function(a,b){return catTot[b]-catTot[a]}).forEach(function(c){
+      html+='<div class="item"><span>'+esc(c)+'</span><b>'+tl(catTot[c])+'</b></div>';
+    });
+    html+=list.map(function(e){return entryRow(e,true)}).join('');
+  });
+  openHist('Bütçe geçmişi',html);
+}
+
+/* ---------- SPOR ---------- */
+function addSession(g){S.gym.sessions.unshift({id:uid(),date:todayKey(),group:g}); saveState(); render()}
+function delSession(id){S.gym.sessions=S.gym.sessions.filter(function(x){return x.id!==id}); saveState(); render()}
+function addExercise(){
+  var n=document.getElementById('exName').value.trim(); if(!n)return;
+  S.gym.exercises.push({id:uid(),group:document.getElementById('exGroup').value,name:n,
+    detail:document.getElementById('exDetail').value.trim()});
+  document.getElementById('exName').value=''; document.getElementById('exDetail').value='';
+  saveState(); render();
+}
+function delExercise(id){S.gym.exercises=S.gym.exercises.filter(function(x){return x.id!==id}); saveState(); render()}
+function renderSpor(){
+  document.getElementById('weightChart').innerHTML=lineChart(
+    S.weights.slice(0,14).reverse().map(function(w){return {x:w.date.slice(5),y:w.kg}}),'#5BD69B',' kg');
+  document.getElementById('sessionList').innerHTML=S.gym.sessions.slice(0,3).map(function(x){
+    return '<div class="item"><span>'+(x.group==='ust'?'Üst vücut':'Alt vücut')+'</span>'
+      +'<span><span class="sub">'+x.date+'</span> <button class="x" onclick="delSession(\''+x.id+'\')">×</button></span></div>';
+  }).join('');
+  var byG={ust:'',alt:''};
+  S.gym.exercises.forEach(function(e){
+    byG[e.group]+='<div class="item"><span>'+esc(e.name)+(e.detail?' <span class="sub">'+esc(e.detail)+'</span>':'')+'</span>'
+      +'<button class="x" onclick="delExercise(\''+e.id+'\')">×</button></div>';
+  });
+  document.getElementById('exList').innerHTML=
+    ((byG.ust?'<div class="monthHead">Üst vücut</div>'+byG.ust:'')
+    +(byG.alt?'<div class="monthHead">Alt vücut</div>'+byG.alt:''))
+    ||'<div class="empty">Hareketlerini ekle (örn. squat 4×10).</div>';
+  document.getElementById('cardioList').innerHTML=S.workouts.slice(0,3).map(function(w){
+    return '<div class="item"><span>'+(cardioNames[w.type]||esc(w.type))+' '+w.mins+' dk <span class="tag warn">~'+Math.round(w.kcal||0)+' kcal</span></span>'
+      +'<span><span class="sub">'+w.date.slice(5)+'</span> <button class="x" onclick="delItem(\'workouts\',\''+w.id+'\')">×</button></span></div>';
+  }).join('')||'<div class="empty">Henüz kardiyo kaydı yok.</div>';
+  var goal=S.settings.weightGoal;
+  document.getElementById('weightList').innerHTML=S.weights.slice(0,3).map(function(w){
+    var diff=goal?' <span class="sub">(hedefe '+(w.kg-goal>0?'+':'')+(w.kg-goal).toFixed(1)+' kg)</span>':'';
+    return '<div class="item"><span>'+w.kg+' kg'+diff+'</span><span class="sub">'+w.date+'</span></div>';
+  }).join('')||'<div class="empty">Henüz kilo kaydı yok.</div>';
+}
+function cardioKcal(type,min){return MET[type]*3.5*lastWeight()/200*min}
+function calcKcalPreview(){
+  var m=parseInt(document.getElementById('cMin').value)||0;
+  var t=document.getElementById('cType').value;
+  document.getElementById('kcalPreview').textContent=
+    m?('Tahmini yakım: ~'+Math.round(cardioKcal(t,m))+' kcal ('+lastWeight()+' kg üzerinden)'):'Tahmini yakım burada görünecek.';
+}
+function addCardio(){
+  var m=parseInt(document.getElementById('cMin').value); if(!m)return;
+  var t=document.getElementById('cType').value;
+  S.workouts.unshift({id:uid(),date:todayKey(),type:t,mins:m,kcal:cardioKcal(t,m)});
+  document.getElementById('cMin').value=''; calcKcalPreview(); saveState(); render();
+}
+function addWeight(){
+  var el=document.getElementById('kgInput'),v=parseFloat(el.value); if(!v)return;
+  S.weights=S.weights.filter(function(w){return w.date!==todayKey()});
+  S.weights.unshift({date:todayKey(),kg:v}); el.value=''; saveState(); render();
+}
+function delItem(list,id){S[list]=S[list].filter(function(x){return x.id!==id}); saveState(); render()}
+function histSessions(){
+  openHist('Antrenman geçmişi',S.gym.sessions.map(function(x){
+    return '<div class="item"><span>'+(x.group==='ust'?'Üst vücut':'Alt vücut')+'</span><span class="sub">'+x.date+'</span></div>';
+  }).join(''));
+}
+function histCardio(){
+  openHist('Kardiyo geçmişi',S.workouts.map(function(w){
+    return '<div class="item"><span>'+(cardioNames[w.type]||esc(w.type))+' '+w.mins+' dk</span><span class="sub">~'+Math.round(w.kcal||0)+' kcal • '+w.date+'</span></div>';
+  }).join(''));
+}
+function histWeights(){
+  openHist('Kilo geçmişi',S.weights.map(function(w){
+    return '<div class="item"><span>'+w.kg+' kg</span><span class="sub">'+w.date+'</span></div>';
+  }).join(''));
+}
+
+/* ---------- DİYET ---------- */
+function addWater(n){var t=todayKey(); S.water[t]=Math.max(0,(S.water[t]||0)+n); saveState(); render()}
+function setWaterGoal(){
+  var v=parseInt(document.getElementById('waterGoalInput').value);
+  if(v>0){S.settings.waterGoal=v; saveState(); render();}
+}
+function renderWater(){
+  var t=todayKey(),now=S.water[t]||0,goal=S.settings.waterGoal||8;
+  document.getElementById('waterNow').textContent=now;
+  document.getElementById('waterGoalLbl').textContent=goal;
+  document.getElementById('waterGoalInput').value=goal;
+  var c=''; for(var i=0;i<goal;i++)c+='<div class="cup'+(i<now?' full':'')+'"></div>';
+  document.getElementById('cups').innerHTML=c;
+}
+function addMeal(){
+  var d=document.getElementById('mealDesc'),k=document.getElementById('mealKcal');
+  if(!d.value.trim())return;
+  S.meals.unshift({id:uid(),date:todayKey(),slot:document.getElementById('mealSlot').value,
+    desc:d.value.trim(),kcal:parseInt(k.value)||0});
+  d.value=''; k.value=''; saveState(); render();
+}
+function renderMeals(){
+  var t=todayKey(),list=S.meals.filter(function(m){return m.date===t}),html='',tot=0;
+  slots.forEach(function(sl){
+    var items=list.filter(function(m){return m.slot===sl});
+    if(items.length){
+      html+='<div class="monthHead">'+sl+'</div>';
+      items.forEach(function(m){
+        tot+=m.kcal||0;
+        html+='<div class="item"><span>'+esc(m.desc)+'</span>'
+          +'<span>'+(m.kcal?'<span class="tag warn">'+m.kcal+' kcal</span>':'')
+          +' <button class="x" onclick="delItem(\'meals\',\''+m.id+'\')">×</button></span></div>';
+      });
+    }
+  });
+  list.filter(function(m){return slots.indexOf(m.slot)<0}).forEach(function(m){
+    tot+=m.kcal||0;
+    html+='<div class="item"><span>'+esc(m.desc)+'</span><button class="x" onclick="delItem(\'meals\',\''+m.id+'\')">×</button></div>';
+  });
+  document.getElementById('mealList').innerHTML=html||'<div class="empty">Bugün henüz öğün yok.</div>';
+  document.getElementById('kcalToday').textContent=tot+' kcal';
+}
+function histMeals(){
+  var byDay={};
+  S.meals.forEach(function(m){(byDay[m.date]=byDay[m.date]||[]).push(m)});
+  var keys=Object.keys(byDay).sort().reverse(),html='';
+  keys.forEach(function(d){
+    var tot=byDay[d].reduce(function(s,m){return s+(m.kcal||0)},0);
+    html+='<div class="monthHead">'+d+' — '+tot+' kcal • '+(S.water[d]||0)+' bardak su</div>';
+    html+=byDay[d].map(function(m){
+      return '<div class="item"><span>'+(m.slot?m.slot+': ':'')+esc(m.desc)+'</span><span class="sub">'+(m.kcal||0)+' kcal</span></div>';
+    }).join('');
+  });
+  openHist('Beslenme geçmişi',html);
+}
+function analyzeFood(ev){
+  var f=ev.target.files[0]; ev.target.value=''; if(!f)return;
+  if(!S.settings.apiKey){alert('Önce Ayarlar sekmesinden Gemini API anahtarını gir.'); return;}
+  var st=document.getElementById('aiStatus');
+  st.textContent='Fotoğraf inceleniyor... ⏳';
+  var r=new FileReader();
+  r.onload=function(){
+    var b64=r.result.split(',')[1];
+    fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+S.settings.apiKey,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[
+        {text:'Bu fotoğraftaki yiyecek/içeceği kısaca Türkçe tanımla ve toplam kalorisini tahmin et. SADECE şu JSON formatında yanıt ver, başka hiçbir şey yazma: {"aciklama":"...","kalori":123}'},
+        {inline_data:{mime_type:f.type||'image/jpeg',data:b64}}
+      ]}]})
+    }).then(function(res){return res.json()}).then(function(data){
+      try{
+        var txt=data.candidates[0].content.parts[0].text.replace(/```json|```/g,'').trim();
+        var p=JSON.parse(txt);
+        S.meals.unshift({id:uid(),date:todayKey(),slot:document.getElementById('mealSlot').value,
+          desc:p.aciklama,kcal:parseInt(p.kalori)||0});
+        saveState(); render();
+        st.textContent='Eklendi: '+p.aciklama+' (~'+p.kalori+' kcal) ✔';
+      }catch(e){
+        st.textContent=(data.error&&data.error.message)?'Hata: API anahtarını kontrol et.':'Fotoğraf çözümlenemedi, elle ekleyebilirsin.';
+      }
+    }).catch(function(){st.textContent='Bağlantı hatası. İnterneti kontrol et.'});
+  };
+  r.readAsDataURL(f);
+}
+
+/* ---------- DİL ---------- */
+function addLang(){
+  var n=document.getElementById('langName').value.trim(); if(!n)return;
+  S.lang.list.push({id:uid(),name:n,level:document.getElementById('langLevel').value});
+  document.getElementById('langName').value=''; saveState(); render();
+}
+function delLang(id){
+  if(!confirm('Bu dili ve tüm kayıtlarını silmek istiyor musun?'))return;
+  S.lang.list=S.lang.list.filter(function(x){return x.id!==id});
+  S.lang.topics=S.lang.topics.filter(function(x){return x.langId!==id});
+  S.lang.logs=S.lang.logs.filter(function(x){return x.langId!==id});
+  saveState(); render();
+}
+function addTopic(langId){
+  var el=document.getElementById('tp-'+langId),v=el.value.trim(); if(!v)return;
+  S.lang.topics.push({id:uid(),langId:langId,name:v,done:false});
+  el.value=''; saveState(); render();
+}
+function toggleTopic(id){
+  var t=S.lang.topics.find(function(x){return x.id===id});
+  if(t){t.done=!t.done; saveState(); render();}
+}
+function delTopic(id){S.lang.topics=S.lang.topics.filter(function(x){return x.id!==id}); saveState(); render()}
+function addLog(langId){
+  var el=document.getElementById('lg-'+langId),v=el.value.trim(); if(!v)return;
+  S.lang.logs.unshift({id:uid(),date:todayKey(),langId:langId,text:v});
+  el.value=''; saveState(); render();
+}
+function histLang(langId){
+  var L=S.lang.list.find(function(x){return x.id===langId});
+  openHist((L?L.name:'Dil')+' çalışma geçmişi',
+    S.lang.logs.filter(function(g){return g.langId===langId}).map(function(g){
+      return '<div class="item"><span>'+esc(g.text)+'</span><span class="sub">'+g.date+'</span></div>';
+    }).join(''));
+}
+function renderLang(){
+  document.getElementById('langCards').innerHTML=S.lang.list.map(function(L){
+    var tps=S.lang.topics.filter(function(x){return x.langId===L.id});
+    var done=tps.filter(function(x){return x.done}).length;
+    var pct=tps.length?Math.round(done/tps.length*100):0;
+    var logs=S.lang.logs.filter(function(g){return g.langId===L.id});
+    var week=logs.filter(function(g){return isThisWeek(g.date)}).length;
+    return '<div style="margin-bottom:16px">'
+      +'<h2 style="margin:0 0 4px;font-size:16px">'+esc(L.name)+' <span class="tag">'+L.level+'</span>'
+      +' <button class="x" style="float:right" onclick="delLang(\''+L.id+'\')">×</button></h2>'
+      +'<div class="hint">Konu ilerlemesi: '+done+'/'+tps.length+' ('+pct+'%) • Bu hafta '+week+' çalışma</div>'
+      +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+      +tps.map(function(t){
+        return '<div class="step'+(t.done?' done':'')+'">'
+          +'<button class="chk" onclick="toggleTopic(\''+t.id+'\')"></button>'
+          +'<span class="name">'+esc(t.name)+'</span>'
+          +'<button class="x" onclick="delTopic(\''+t.id+'\')">×</button></div>';
+      }).join('')
+      +'<div class="row" style="margin-top:8px"><input id="tp-'+L.id+'" placeholder="Konu ekle (present perfect...)">'
+      +'<button class="btn small secondary" onclick="addTopic(\''+L.id+'\')">Ekle</button></div>'
+      +'<div class="row"><input id="lg-'+L.id+'" placeholder="Bugün ne çalıştın?">'
+      +'<button class="btn small" onclick="addLog(\''+L.id+'\')">Kaydet</button></div>'
+      +logs.slice(0,3).map(function(g){
+        return '<div class="item"><span>'+esc(g.text)+'</span><span class="sub">'+g.date+'</span></div>';
+      }).join('')
+      +'<button class="histLink" onclick="histLang(\''+L.id+'\')">Geçmişi görüntüle</button>'
+      +'</div>';
+  }).join('')||'<div class="empty">Takip edeceğin dili ekle; konularını girip işaretledikçe ilerlemen hesaplanır.</div>';
+}
+
+/* ---------- BAKIM ---------- */
+function addStep(){
+  var n=document.getElementById('stepName'); if(!n.value.trim())return;
+  S.care.steps.push({id:uid(),name:n.value.trim(),period:document.getElementById('stepPeriod').value});
+  n.value=''; saveState(); render();
+}
+function toggleStep(id){
+  var t=todayKey(); if(!S.care.done[t])S.care.done[t]=[];
+  var i=S.care.done[t].indexOf(id);
+  if(i<0)S.care.done[t].push(id); else S.care.done[t].splice(i,1);
+  saveState(); render();
+}
+function delStep(id){S.care.steps=S.care.steps.filter(function(s){return s.id!==id}); saveState(); render()}
+function renderCare(){
+  var t=todayKey(),done=S.care.done[t]||[];
+  document.getElementById('stepList').innerHTML=S.care.steps.map(function(s){
+    var d=done.indexOf(s.id)>=0;
+    return '<div class="step'+(d?' done':'')+'">'
+      +'<button class="chk" onclick="toggleStep(\''+s.id+'\')"></button>'
+      +'<span class="name">'+esc(s.name)+'</span><span class="tag">'+s.period+'</span>'
+      +'<button class="x" onclick="delStep(\''+s.id+'\')">×</button></div>';
+  }).join('')||'<div class="empty">Rutin adımlarını ekle; her gün burada işaretlersin.</div>';
+}
+
+/* ---------- AYARLAR ---------- */
+function saveSettings(){
+  var k=parseFloat(document.getElementById('setWeight').value);
+  S.settings.weightGoal=k>0?k:null;
+  saveState(); render(); alert('Kaydedildi ✔');
+}
+function saveKey(){
+  S.settings.apiKey=document.getElementById('setKey').value.trim();
+  saveState(); alert(S.settings.apiKey?'Anahtar kaydedildi ✔':'Anahtar silindi.');
+}
+function exportData(){
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='takip-yedek-'+todayKey()+'.json';
+  a.click();
+}
+function importData(ev){
+  var f=ev.target.files[0]; if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{S=JSON.parse(r.result); saveState(); S=loadState(); render(); alert('Yedek geri yüklendi ✔');}
+    catch(e){alert('Dosya okunamadı. Doğru yedek dosyasını seçtiğinden emin ol.');}
+  };
+  r.readAsText(f);
+}
+
+/* ---------- çizim ---------- */
+function render(){
+  renderWeek(); renderTodos(); renderPara(); renderSpor();
+  renderWater(); renderMeals(); renderLang(); renderCare();
+  document.getElementById('setWeight').value=S.settings.weightGoal||'';
+  document.getElementById('setKey').value=S.settings.apiKey||'';
+}
+render();
+</script>
+</body>
+</html>
